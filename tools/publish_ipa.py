@@ -11,7 +11,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-API = os.environ.get("XIAOJU_API", "https://langhua1998-xiaoju-cloud.hf.space/api/agent/v1")
+# 云盘接口地址，同 fetch_assets.py：XIAOJU_API 指向家里电脑的新地址，空值按默认处理
+API = (os.environ.get("XIAOJU_API") or "https://langhua1998-xiaoju-cloud.hf.space/api/agent/v1").rstrip("/")
 SITE = API.split("/api/")[0]
 FOLDER = os.environ.get("XIAOJU_IPA_FOLDER", "/7day/安装包")
 

@@ -244,13 +244,22 @@ func choose_reward(id: String) -> bool:
 	var choices: Array = active.get("choices", [])
 	if not choices.has(id):
 		return false
-	inventory.add(id, 1)
-	inventory.add(trader.currency(), int(active.get("coins", 0)))
+	# 背包满了放不下的奖励掉在脚下，不能直接丢掉
+	_give(id, 1)
+	_give(trader.currency(), int(active.get("coins", 0)))
 	Progression.add_xp(float(active.get("xp", 0)), "quest")
 	completed += 1
 	active.clear()
 	hud.toast("任务完成，奖励已到手")
 	return true
+
+
+func _give(id: String, n: int) -> void:
+	if n <= 0:
+		return
+	var left := inventory.add(id, n)
+	if left > 0 and main and main.looting:
+		main.looting.spawn_loot(player_sys.player.position, id, 0, left)
 
 
 func _make_crate(pos: Vector3) -> Node3D:
@@ -329,9 +338,10 @@ func load_data(d: Dictionary) -> void:
 	active = _unpack(q.get("active", {})) if q.get("active", {}) is Dictionary else {}
 	if not active.is_empty():
 		active.state = str(active.get("state", "go"))
-		if str(active.kind) == "fetch":
+		# 只有还在「去」的阶段才放回补给箱/挖宝标记，已经拿到的不要再出现
+		if active.state == "go" and str(active.kind) == "fetch":
 			_crate = _make_crate(active.target)
-		elif str(active.kind) == "buried":
+		elif active.state == "go" and str(active.kind) == "buried":
 			_dig_marker = _make_marker(active.target)
 	completed = int(q.get("completed", 0))
 	next_day = maxi(GameState.day, int(q.get("next_day", GameState.day + 3)))
