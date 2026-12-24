@@ -256,7 +256,10 @@ func sell(id: String, n: int) -> Dictionary:
 		return {"ok": false, "text": "数量不够"}
 	var got := sell_price(id) * n
 	inventory.remove(id, n)
-	inventory.add(currency(), got)
+	# 背包满了放不下的公爵币掉在脚下
+	var left := inventory.add(currency(), got)
+	if left > 0 and main.looting:
+		main.looting.spawn_loot(player_sys.player.position, currency(), 0, left)
 	return {"ok": true, "text": "卖了 %s ×%d（得到 %d 公爵币）" % [Assets.display_name(id), n, got]}
 
 
