@@ -49,6 +49,8 @@ jobs:
       - name: 从小桔云盘下载素材
         env:
           XIAOJU_TOKEN: ${{ secrets.XIAOJU_TOKEN }}
+          # 云盘接口地址（仓库 Settings → Variables → Actions 里的 XIAOJU_API）；没设就用 Hugging Face 旧地址
+          XIAOJU_API: ${{ vars.XIAOJU_API }}
         run: |
           # Pillow 用来缩小贴图（省手机内存），numpy 用来拼天空全景图；装不上也能继续
           python3 -m pip install --quiet --user --break-system-packages pillow numpy || python3 -m pip install --quiet --user pillow numpy || true
@@ -230,6 +232,7 @@ jobs:
         continue-on-error: true
         env:
           XIAOJU_TOKEN: ${{ secrets.XIAOJU_TOKEN }}
+          XIAOJU_API: ${{ vars.XIAOJU_API }}
         run: python3 tools/publish_ipa.py build/7day-unsigned.ipa
 
       - name: 上传导出日志

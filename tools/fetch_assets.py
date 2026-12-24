@@ -46,7 +46,9 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-API = os.environ.get("XIAOJU_API", "https://langhua1998-xiaoju-cloud.hf.space/api/agent/v1")
+# 云盘接口地址。2026-12 起 Hugging Face 上的 Space 只做视频中转，云盘主体搬到家里电脑（隧道开到公网），
+# 要用 XIAOJU_API 指向新地址（如 https://你的域名/api/agent/v1）；空值也按默认处理
+API = (os.environ.get("XIAOJU_API") or "https://langhua1998-xiaoju-cloud.hf.space/api/agent/v1").rstrip("/")
 DRIVE_ROOT = "/7day"
 # 工作站模型：crafting.zip 里是分件 OBJ（不是预制体 GLB），先取每个工作站的主网格和贴图
 STATION_MODELS = {
